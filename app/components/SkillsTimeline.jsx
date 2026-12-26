@@ -36,7 +36,7 @@ const timeline = [
         ),
     },
     {
-        date: 'May – Jul 2025',
+        date: 'May – Aug 2025',
         title: 'Backend Developer Intern, MyTegami.win (remote)',
         body: (
             <ul className='list-disc pl-5 space-y-1'>
