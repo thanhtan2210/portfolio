@@ -47,7 +47,7 @@ const timeline = [
         ),
     },
     {
-        date: 'Oct 2022 – Jun 2027 (expected)',
+        date: 'Oct 2022 – Nov 2027 (expected)',
         title: 'HCMUT',
         body: <p>B.Sc. Computer Science, major in Data Engineering and Big Data</p>,
     },
