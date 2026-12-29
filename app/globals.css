@@ -5,3 +5,69 @@
 * {
   font-family: Outfit;
 }
+
+/* Moving RGB border, like a gaming keyboard: used on lit flow steps, the flow panel and timeline cards. */
+@layer utilities {
+  .rgb-ring {
+    background: linear-gradient(90deg, #ff0055, #ff8a00, #ffe600, #00e676, #00b8ff, #8a2bff, #ff0055);
+    background-size: 300% 100%;
+    animation: rgb-shift 2.4s linear infinite;
+  }
+}
+
+.rgb-glow {
+  position: relative;
+  z-index: 1;
+}
+
+.rgb-glow::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  background-size: 300% 100%;
+  filter: blur(12px);
+  opacity: 0.7;
+  animation: rgb-shift 2.4s linear infinite;
+}
+
+@keyframes rgb-shift {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+/* Idle flow: dashes drift along each arrow so the direction is visible. */
+.flow-dash {
+  stroke-dasharray: 6 6;
+  animation: flow-dash 1.2s linear infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+/* Bars that grow when they scroll into view. */
+.grow-bar {
+  transform-origin: left center;
+  animation: grow-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes grow-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rgb-ring,
+  .rgb-glow::after,
+  .flow-dash,
+  .grow-bar {
+    animation: none;
+  }
+}

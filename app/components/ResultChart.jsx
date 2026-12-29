@@ -4,10 +4,14 @@ import React, { useEffect, useRef, useState } from 'react'
 const FILL = {
     main: 'fill-[#2a78d6] dark:fill-[#3987e5]',
     baseline: 'fill-[#b4b2a9] dark:fill-[#5f5e5a]',
+    alt: 'fill-[#1baa8c] dark:fill-[#2cc4a3]',
+    alt2: 'fill-[#e0a526] dark:fill-[#f0b93f]',
 }
 const SWATCH = {
     main: 'bg-[#2a78d6] dark:bg-[#3987e5]',
     baseline: 'bg-[#b4b2a9] dark:bg-[#5f5e5a]',
+    alt: 'bg-[#1baa8c] dark:bg-[#2cc4a3]',
+    alt2: 'bg-[#e0a526] dark:bg-[#f0b93f]',
 }
 const TEXT = 'fill-gray-800 dark:fill-white'
 const MUTED = 'fill-gray-600 dark:fill-white/70'
@@ -78,7 +82,10 @@ const PairedBars = ({ data, width, title }) => {
     const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step)
     const y = (v) => top + plotH - (v / max) * plotH
     const groupW = plotW / data.groups.length
-    const bw = Math.min(24, groupW * 0.28), gap = 10
+    // Any number of series per group; bars narrow as series are added.
+    const ns = data.series.length
+    const gap = ns > 2 ? 6 : 10
+    const bw = Math.min(24, (groupW * 0.62 - (ns - 1) * gap) / ns)
     const label = `${title}. ` + data.groups.map((g) => `${g.label}: ` + data.series.map((s, i) => `${s.name} ${fmt(g.values[i], digits)}${unit}`).join(', ')).join('; ')
     return (
         <>
@@ -92,7 +99,7 @@ const PairedBars = ({ data, width, title }) => {
                         </g>
                     ))}
                     {data.groups.map((g, gi) => {
-                        const x0 = left + gi * groupW + (groupW - (2 * bw + gap)) / 2
+                        const x0 = left + gi * groupW + (groupW - (ns * bw + (ns - 1) * gap)) / 2
                         return (
                             <g key={g.label}>
                                 {g.values.map((v, si) => {
