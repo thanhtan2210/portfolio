@@ -32,20 +32,21 @@ const Navbar = ({ isDarkMode, setIsDarkMode }) => {
             <div className='fixed top-0 right-0 w-11/12 -z-10 translate-y-[-80%] dark:hidden'>
                 <Image src={assets.header_bg_color} alt='' className='w-full' />
             </div>
-            <nav className={`w-full fixed px-5 lg:px-8 xl:px-[8%] py-4 flex items-center justify-between z-50 ${isScrolled ? "bg-white bg-opacity-50 backdrop-lg shadow-sm dark:bg-darkTheme dark:shadow-white/20" : ""}`}>
+            <nav className={`w-full fixed px-5 lg:px-8 xl:px-[8%] py-4 flex items-center justify-between z-50 ${isScrolled ? "bg-white/90 backdrop-blur shadow-sm dark:bg-darkTheme dark:shadow-white/20" : ""}`}>
                 <p className="font-ovo text-2xl">Phan Thanh Tan</p>
 
                 <ul className={`hidden md:flex items-center gap-6 lg:gap-8 rounded-full px-12 py-3 ${isScrolled ? "" : "bg-white shadow-sm bg-opacity-50 dark:border dark:border-white/50 dark:bg-transparent"}`}>
                     <li><a href="#top" className="font-Ovo">Home</a></li>
-                    <li><a href="#about" className="font-Ovo">About me</a></li>
-                    <li><a href="#work" className="font-Ovo">My Work</a></li>
-                    <li><a href="#contact" className="font-Ovo">Contact me</a></li>
+                    <li><a href="#work">Projects</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact" className="font-Ovo">Contact</a></li>
                 </ul>
 
 
                 <div className='flex items-center gap-4'>
 
-                    <button onClick={() => { setIsDarkMode(prev => !prev) }}>
+                    <button aria-label='Toggle dark mode' onClick={() => { setIsDarkMode(prev => !prev) }}>
                         <Image src={isDarkMode ? assets.sun_icon : assets.moon_icon} alt='' className='w-6' />
                     </button>
 
@@ -53,7 +54,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode }) => {
                         Contact <Image src={isDarkMode ? assets.arrow_icon_dark : assets.arrow_icon} alt="" className="w-3" />
                     </a>
 
-                    <button className='block md:hidden ml-3' onClick={openMenu}>
+                    <button aria-label='Open menu' className='block md:hidden ml-3' onClick={openMenu}>
                         <Image src={isDarkMode ? assets.menu_white : assets.menu_black} alt='' className='w-6' />
                     </button>
                 </div>
@@ -67,9 +68,10 @@ const Navbar = ({ isDarkMode, setIsDarkMode }) => {
                     </div>
 
                     <li><a onClick={closeMenu} href="#top" className="font-Ovo">Home</a></li>
-                    <li><a onClick={closeMenu} href="#about" className="font-Ovo">About me</a></li>
-                    <li><a onClick={closeMenu} href="#work" className="font-Ovo">My Work</a></li>
-                    <li><a onClick={closeMenu} href="#contact" className="font-Ovo">Contact me</a></li>
+                    <li><a onClick={closeMenu} href="#work">Projects</a></li>
+                    <li><a onClick={closeMenu} href="#skills">Skills</a></li>
+                    <li><a onClick={closeMenu} href="#about">About</a></li>
+                    <li><a onClick={closeMenu} href="#contact" className="font-Ovo">Contact</a></li>
                 </ul>
 
 

@@ -113,7 +113,7 @@ const PairedBars = ({ data, width, title }) => {
             </div>
             <table className='sr-only'>
                 <caption>{title}</caption>
-                <thead><tr><th scope='col'>Month</th>{data.series.map((s) => <th key={s.name} scope='col'>{s.name}</th>)}</tr></thead>
+                <thead><tr><th scope='col'>{data.groupHeader ?? 'Month'}</th>{data.series.map((s) => <th key={s.name} scope='col'>{s.name}</th>)}</tr></thead>
                 <tbody>{data.groups.map((g) => <tr key={g.label}><th scope='row'>{g.label}</th>{g.values.map((v, i) => <td key={i}>{fmt(v, 2)}</td>)}</tr>)}</tbody>
             </table>
         </>
