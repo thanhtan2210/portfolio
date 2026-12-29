@@ -18,7 +18,7 @@ const Header = () => {
                 <a href='#work' className='px-7 py-2.5 border border-black rounded-full bg-black text-white hover:bg-black/80 transition dark:border-white'>View projects</a>
                 <a href='/Phan_Thanh_Tan_CV.pdf' target='_blank' rel='noopener noreferrer' className={outline}>CV (PDF) <Image src={assets.download_icon} alt='' className='w-4' /></a>
                 <a href='https://github.com/thanhtan2210' target='_blank' rel='noopener noreferrer' className={outline}>GitHub</a>
-                <a href='https://www.linkedin.com/in/t%E1%BA%A5n-thanh-8906a6261/' target='_blank' rel='noopener noreferrer' className={outline}>LinkedIn</a>
+                <a href='https://www.linkedin.com/in/t%E1%BA%A5n-phan-thanh-8906a6261/' target='_blank' rel='noopener noreferrer' className={outline}>LinkedIn</a>
             </div>
         </header>
     )
