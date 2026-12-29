@@ -69,7 +69,7 @@ function layout(nodes, width) {
     const horizontal = width / cols >= 128
     const across = horizontal ? cols : rows
     const cellW = width / across
-    const nodeW = Math.min(cellW - (horizontal ? 46 : 20), horizontal ? 184 : 280)
+    const nodeW = Math.min(cellW - (horizontal ? 36 : 20), horizontal ? 184 : 280)
     const pitch = horizontal ? 128 : 124
     const pos = {}
     nodes.forEach((n) => {
@@ -190,14 +190,11 @@ const FlowDiagram = ({ flow, title = 'How data moves through the project' }) => 
                         <svg className='absolute inset-0 w-full h-full overflow-visible' aria-hidden='true'>
                             <defs>
                                 <linearGradient id={`rgb-${uid}`} gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='360' y2='0' spreadMethod='repeat'>
-                                    <stop offset='0' stopColor='#ff0055' />
-                                    <stop offset='0.17' stopColor='#ff8a00' />
-                                    <stop offset='0.34' stopColor='#ffe600' />
-                                    <stop offset='0.5' stopColor='#00e676' />
-                                    <stop offset='0.67' stopColor='#00b8ff' />
-                                    <stop offset='0.84' stopColor='#8a2bff' />
-                                    <stop offset='1' stopColor='#ff0055' />
-                                    {!reduced && <animateTransform attributeName='gradientTransform' type='translate' from='0 0' to='360 0' dur='1.6s' repeatCount='indefinite' />}
+                                    {/* Light theme: blue, teal, violet. Dark theme: full RGB. Set through CSS so the theme switch applies at once. */}
+                                    {[['0', '#2563eb', '#ff0055'], ['0.17', '#0891b2', '#ff8a00'], ['0.34', '#0d9488', '#ffe600'], ['0.5', '#4f46e5', '#00e676'], ['0.67', '#7c3aed', '#00b8ff'], ['0.84', '#4f46e5', '#8a2bff'], ['1', '#2563eb', '#ff0055']].map(([o, light, dark]) => (
+                                        <stop key={o} offset={o} className='flow-stop' style={{ '--light': light, '--dark': dark }} />
+                                    ))}
+                                    {!reduced && <animateTransform attributeName='gradientTransform' type='translate' from='0 0' to='360 0' dur='3s' repeatCount='indefinite' />}
                                 </linearGradient>
                                 <filter id={`glow-${uid}`} x='-20%' y='-20%' width='140%' height='140%'>
                                     <feGaussianBlur stdDeviation='3.5' result='b' />
@@ -220,7 +217,7 @@ const FlowDiagram = ({ flow, title = 'How data moves through the project' }) => 
                                                 <path d={d} fill='none' stroke={`url(#rgb-${uid})`} strokeWidth='4' strokeLinecap='round' filter={`url(#glow-${uid})`} />
                                                 {!reduced && (
                                                     <circle r='4.5' fill='#fff' stroke={`url(#rgb-${uid})`} strokeWidth='2'>
-                                                        <animateMotion dur='1.2s' repeatCount='indefinite' path={d} />
+                                                        <animateMotion dur='1.8s' repeatCount='indefinite' path={d} />
                                                     </circle>
                                                 )}
                                             </>
@@ -250,12 +247,12 @@ const FlowDiagram = ({ flow, title = 'How data moves through the project' }) => 
                                     className={`absolute rounded-xl p-[2px] text-left transition duration-300 ${on ? 'rgb-ring' : 'bg-gray-300 dark:bg-white/30'} ${isFocus ? 'scale-[1.04] rgb-glow' : ''} ${dim ? 'opacity-40' : ''}`}
                                     style={{ left: p.cx - nodeW / 2, top: p.cy - NODE_H / 2, width: nodeW, height: NODE_H }}
                                 >
-                                    <span className='flex h-full items-center gap-2.5 rounded-[10px] bg-white px-3 dark:bg-darkTheme'>
-                                        <span className={`grid place-items-center shrink-0 w-8 h-8 rounded-lg ${on ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-white/80'}`}>
-                                            <Icon name={n.icon} className='w-[18px] h-[18px]' />
+                                    <span className='flex h-full items-center gap-2 rounded-[10px] bg-white px-2.5 dark:bg-darkTheme'>
+                                        <span className={`grid place-items-center shrink-0 w-7 h-7 rounded-lg ${on ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-white/80'}`}>
+                                            <Icon name={n.icon} className='w-4 h-4' />
                                         </span>
                                         <span className='min-w-0'>
-                                            <span className='block text-[13px] font-semibold leading-tight break-words hyphens-auto'>{n.title}</span>
+                                            <span className='block text-[12.5px] font-semibold leading-tight [overflow-wrap:normal]'>{n.title}</span>
                                             <span className='block mt-0.5 text-[11px] leading-tight text-gray-600 dark:text-white/65 [overflow-wrap:anywhere]'>{n.note}</span>
                                         </span>
                                     </span>

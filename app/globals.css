@@ -8,10 +8,15 @@
 
 /* Moving RGB border, like a gaming keyboard: used on lit flow steps, the flow panel and timeline cards. */
 @layer utilities {
+  /* Light theme: calm blue, teal and violet. Dark theme: full RGB. */
   .rgb-ring {
-    background: linear-gradient(90deg, #ff0055, #ff8a00, #ffe600, #00e676, #00b8ff, #8a2bff, #ff0055);
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed, #2563eb);
     background-size: 300% 100%;
-    animation: rgb-shift 2.4s linear infinite;
+    animation: rgb-shift 4s linear infinite;
+  }
+  .dark .rgb-ring {
+    background-image: linear-gradient(90deg, #ff0055, #ff8a00, #ffe600, #00e676, #00b8ff, #8a2bff, #ff0055);
+    animation-duration: 3s;
   }
 }
 
@@ -28,9 +33,14 @@
   border-radius: inherit;
   background: inherit;
   background-size: 300% 100%;
-  filter: blur(12px);
+  filter: blur(10px);
+  opacity: 0.3;
+  animation: rgb-shift 4s linear infinite;
+}
+
+.dark .rgb-glow::after {
   opacity: 0.7;
-  animation: rgb-shift 2.4s linear infinite;
+  animation-duration: 3s;
 }
 
 @keyframes rgb-shift {
@@ -70,4 +80,12 @@
   .grow-bar {
     animation: none;
   }
+}
+
+.flow-stop {
+  stop-color: var(--light);
+}
+
+.dark .flow-stop {
+  stop-color: var(--dark);
 }
