@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { assets } from '@/assets/assets'
+import Reveal from './motion/Reveal'
 import React from 'react'
 import Icon from './Icon'
 
@@ -31,9 +32,9 @@ const films = ['Interstellar', 'Dune', 'Anime']
 const About = () => {
     return (
         <section id='about' className='w-full px-[6%] lg:px-[12%] py-10 scroll-mt-20'>
-            <h2 className='text-center text-4xl sm:text-5xl'>About me</h2>
+            <Reveal><h2 className='text-center text-4xl sm:text-5xl'>About me</h2></Reveal>
 
-            <div className='flex w-full flex-col lg:flex-row items-center gap-12 lg:gap-16 mt-12'>
+            <Reveal><div className='flex w-full flex-col lg:flex-row items-center gap-12 lg:gap-16 mt-12'>
                 <Image src={assets.user_image} alt='Phan Thanh Tan' className='w-56 sm:w-64 rounded-3xl' />
                 <div className='flex-1'>
                     <p>
@@ -51,9 +52,9 @@ const About = () => {
                         </ul>
                     </div>
                 </div>
-            </div>
+            </div></Reveal>
 
-            <h3 className='mt-16 text-2xl font-semibold'>How I work</h3>
+            <Reveal><h3 className='mt-16 text-2xl font-semibold'>How I work</h3>
             <ul className='mt-6 grid md:grid-cols-3 gap-4'>
                 {habits.map((h) => (
                     <li key={h.title} className='rounded-2xl p-[2px] bg-gray-300 dark:bg-white/30 hover:rgb-ring transition duration-300'>
@@ -69,10 +70,10 @@ const About = () => {
                         </div>
                     </li>
                 ))}
-            </ul>
+            </ul></Reveal>
 
             <h3 className='mt-16 text-2xl font-semibold'>Currently researching</h3>
-            <div className='mt-6 rounded-2xl border border-gray-300 dark:border-white/30 p-5 sm:p-6 flex flex-col sm:flex-row gap-5'>
+            <Reveal><div className='mt-6 rounded-2xl border border-gray-300 dark:border-white/30 p-5 sm:p-6 flex flex-col sm:flex-row gap-5'>
                 <span className='grid place-items-center shrink-0 w-11 h-11 rounded-xl bg-lime-200 text-black'>
                     <Icon name='layers' className='w-6 h-6' />
                 </span>
@@ -86,7 +87,7 @@ const About = () => {
                         The pipeline is ready: checksummed datasets, leakage checks, an analysis plan registered in advance, and a test set that opens only after training. The experiments have not started, so there are no results yet.
                     </p>
                 </div>
-            </div>
+            </div></Reveal>
         </section>
     )
 }

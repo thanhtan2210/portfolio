@@ -29,7 +29,9 @@ export default function ProjectsClient() {
                     ))}
                 </div>
                 <div className='grid md:grid-cols-2 xl:grid-cols-3 gap-8 mt-10'>
-                    {shown.map((project) => <ProjectBlock key={project.slug} project={project} />)}
+                    {shown.map((project, i) => (
+                        <div key={`${filter}-${project.slug}`} className='card-in' style={{ '--d': `${i * 60}ms` }}><ProjectBlock project={project} /></div>
+                    ))}
                 </div>
             </main>
         </>

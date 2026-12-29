@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
-import React from 'react'
+import React, { ViewTransition } from 'react'
+import Reveal from '@/app/components/motion/Reveal'
 import { projects } from '@/assets/projects'
 import FlowDiagram from '@/app/components/FlowDiagram'
 import ResultChart from '@/app/components/ResultChart'
@@ -14,11 +15,11 @@ import { TechGrid } from '@/app/components/TechLogo'
 import { ProjectButton } from '@/app/components/ProjectBlock'
 
 const Section = ({ id, title, lead, children }) => (
-    <section id={id} className='mt-16 scroll-mt-24'>
+    <Reveal as='section' id={id} className='mt-16 scroll-mt-24'>
         <h2 className='text-2xl sm:text-3xl font-Ovo'>{title}</h2>
         {lead && <p className='mt-2 max-w-3xl text-gray-600 dark:text-white/70'>{lead}</p>}
         <div className='mt-6'>{children}</div>
-    </section>
+    </Reveal>
 )
 
 const OVERVIEW = [
@@ -58,7 +59,7 @@ const ProjectDetailsClient = ({ project }) => {
                             <li key={c} className='px-3 py-1 rounded-full border border-gray-300 text-gray-600 dark:border-white/30 dark:text-white/70'>{c}</li>
                         ))}
                     </ul>
-                    <h1 className='text-3xl md:text-5xl font-Ovo leading-tight'>{project.title}</h1>
+                    <ViewTransition name={`title-${project.slug}`}><h1 className='text-3xl md:text-5xl font-Ovo leading-tight'>{project.title}</h1></ViewTransition>
                     <p className='mt-4 text-lg text-gray-700 dark:text-white/80'>{project.description}</p>
                     <div className='flex flex-wrap gap-3 mt-6'>
                         <ProjectButton href={project.link}>GitHub</ProjectButton>

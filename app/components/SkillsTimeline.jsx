@@ -1,9 +1,10 @@
 'use client'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { projects } from '@/assets/projects'
 import Icon from './Icon'
 import { TechBadges, TechIcon } from './TechLogo'
+import Reveal from './motion/Reveal'
 
 // Same groups as the Skills section of the CV; every item is used in at least one entry of the timeline.
 const skills = [
@@ -58,6 +59,25 @@ const KIND_ICON = { work: 'briefcase', school: 'school', project: 'code' }
 const SkillsTimeline = () => {
     const [skill, setSkill] = useState(null)
     const [open, setOpen] = useState(null)
+    const listRef = useRef(null)
+
+    // The coloured line fills down the timeline as it scrolls past the middle of the screen.
+    useEffect(() => {
+        const list = listRef.current
+        if (!list) return
+        let raf = 0
+        const update = () => {
+            const r = list.getBoundingClientRect()
+            const mid = window.innerHeight * 0.6
+            const fill = Math.max(0, Math.min(1, (mid - r.top) / r.height))
+            list.style.setProperty('--fill', fill.toFixed(3))
+        }
+        const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update) }
+        update()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        window.addEventListener('resize', onScroll)
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
+    }, [])
 
     const entries = useMemo(() => {
         const fromProjects = projects.map((p) => ({
@@ -119,14 +139,15 @@ const SkillsTimeline = () => {
 
                 <div>
                     <h3 className='text-2xl font-semibold mb-6'>Timeline</h3>
-                    <ol className='relative'>
+                    <ol ref={listRef} className='relative'>
                         <span aria-hidden='true' className='absolute left-[19px] top-2 bottom-2 w-[2px] bg-gray-300 dark:bg-white/25' />
+                        <span aria-hidden='true' className='timeline-fill absolute left-[19px] top-2 bottom-2 w-[2px]' />
                         {entries.map((e) => {
                             const match = skill && uses(e, skill)
                             const dim = skill && !match
                             const isOpen = open === e.id || match
                             return (
-                                <li key={e.id} className={`relative pl-14 pb-6 last:pb-0 transition duration-300 ${dim ? 'opacity-35' : ''}`}
+                                <Reveal as='li' key={e.id} className={`relative pl-14 pb-6 last:pb-0 transition duration-300 ${dim ? 'opacity-35' : ''}`}
                                     onPointerEnter={() => setOpen(e.id)} onPointerLeave={(ev) => { if (ev.pointerType === 'mouse') setOpen(null) }}>
                                     <span aria-hidden='true' className={`absolute left-0 top-1 grid place-items-center w-10 h-10 rounded-full p-[2px] transition ${isOpen ? 'rgb-ring rgb-glow' : 'bg-gray-300 dark:bg-white/30'}`}>
                                         <span className='grid place-items-center w-full h-full rounded-full bg-white dark:bg-darkTheme'>
@@ -163,7 +184,7 @@ const SkillsTimeline = () => {
                                             </div>
                                         </div>
                                     </div>
-                                </li>
+                                </Reveal>
                             )
                         })}
                     </ol>
