@@ -101,54 +101,54 @@ export const workData = [
         }
     },
     {
-        title: 'Rainline: Rain Forecast Calibration',
-        description: 'Turns five global weather models into rain probabilities for each station in Singapore',
-        bgImage: '/work/rainline.png',
+        title: 'Rainline: Rain Forecasts for Vietnam',
+        description: 'Corrects global weather models into 1–3 day rain forecasts for 33 stations across Vietnam',
+        bgImage: '/work/rainline-vietnam.png',
         link: 'https://github.com/thanhtan2210/rainfall-forecast-calibration',
-        demoLink: 'https://quantumenia.taila0fc26.ts.net:10000/en/singapore',
+        demoLink: 'https://quantumenia.taila0fc26.ts.net:10000/en',
         slug: 'rainfall-forecast-calibration',
-        longDescription: 'Global weather models forecast rain for large grid cells, and at a single station they predict rain far too often. Rainline collects five of these forecasts and the 5-minute readings of about 90 rain gauges in Singapore, corrects the forecasts with a logistic regression, and publishes the chance of at least 1 mm of rain at each station. Each forecast is scored once the measurement arrives. I was the sole developer; it was built for the Big Data course (CO3137) at HCMUT.',
+        longDescription: 'Global weather models forecast rain for large grid cells, and at a single station they predict rain too often. Rainline combines their forecasts with recent reports from 33 weather stations across Vietnam and publishes the chance of rain at each station for the next three days. When the chance is too close to 50%, it says "uncertain" instead of guessing. Each forecast is scored once the measurement arrives. The project started with Singapore, which the site still covers. I was the sole developer; it was built for the Big Data course (CO3137) at HCMUT.',
         technologies: ['Kafka', 'Spark Structured Streaming', 'Delta Lake', 'DuckDB', 'scikit-learn', 'PostgreSQL', 'Next.js', 'Docker'],
         features: [
-            'One code path: historical data is replayed through the same Kafka topics as live data',
-            'Idempotent merges into Delta tables, so late or repeated data does not change the result',
-            'Checked against a separate batch pipeline written in DuckDB: all 13 comparisons with the streaming output pass',
-            'Runs every 15 minutes on one small server and serves a bilingual website'
+            'Station reports go through Kafka and Spark into Delta tables; idempotent merges mean late or repeated reports do not change the result',
+            'Training uses only the weather model runs already published when a forecast is issued, so no future information leaks in',
+            'Averages a logistic regression and a gradient boosting model, and says "uncertain" below a confidence level chosen by cross-validation',
+            'Bilingual website with maps, heavy-rain alerts, rain history and live scoring of every forecast'
         ],
-        impact: 'For forecasts 1 to 5 days ahead, from October 2025 to November 2026, the calibrated model reaches a Brier skill score of 0.180 and a ROC-AUC of 0.759 on 139,280 samples. The five raw models score between −1.32 and −0.74 (0 means no better than the long-term rain frequency), with a ROC-AUC of 0.59 to 0.63. The mean absolute error falls from 7.02 mm for the raw five-model average to 5.63 mm.',
-        challenges: 'The full model barely beats a one-feature version (0.180 against 0.179). Skill almost disappears in April and May (0.029) and is lower for heavy rain. The test covers about one year, and confidence intervals have not been computed for these scores.',
+        impact: 'From April to December 2026, on data kept out of training, next-day forecasts of at least 1 mm of rain were right 81.9% of the time (95% CI 79.7–84.1%). Always saying "no rain" is right 65.6% of the time, and the average of the raw models 62.3%. The system makes a clear call in 60% of cases, and those calls are right 93% of the time.',
+        challenges: 'Heavier rain is often missed: one day ahead, the model catches 73% of days with at least 1 mm but only 47% of days with at least 10 mm. It is weaker in the south (75% right, against 84% in the north). The test covers less than one year and was scored for two model versions, so the result may be slightly high.',
         stats: [
-            { value: '0.180', label: 'Brier skill score (raw models: below 0)' },
-            { value: '0.759', label: 'ROC-AUC (raw models 0.59–0.63)' },
-            { value: '139,280', label: 'test samples from 91 stations' },
-            { value: '15 min', label: 'live update cycle' }
+            { value: '81.9%', label: 'next-day forecasts right (always "no rain": 65.6%)' },
+            { value: '33', label: 'weather stations across Vietnam' },
+            { value: '93%', label: 'right when it makes a clear call (60% of cases)' },
+            { value: '17,208', label: 'test forecasts, April to December 2026' }
         ],
         pipeline: [
-            { title: 'NEA + Open-Meteo', note: 'station rain, 5 weather models' },
-            { title: 'Kafka', note: 'live and replayed history' },
-            { title: 'Spark + Delta Lake', note: 'bronze, silver, gold tables' },
-            { title: 'Calibrate and score', note: 'logistic regression' },
+            { title: 'Station reports', note: 'SYNOP, every 3 hours' },
+            { title: 'Kafka + Spark', note: 'streaming, deduplicated' },
+            { title: 'Delta Lake', note: 'bronze, silver, gold tables' },
+            { title: 'Forecast and score', note: 'adds weather models, daily' },
             { title: 'PostgreSQL + Next.js', note: 'public website' }
         ],
         chart: {
             type: 'pairedBars',
-            title: 'Rain amount error (MAE, mm per day, lower is better)',
-            caption: 'Test period: October 2025 to November 2026, by forecast horizon. Baseline: the uncorrected average of the five weather models.',
-            sourceUrl: 'https://github.com/thanhtan2210/rainfall-forecast-calibration/blob/main/docs/results/baseline_results.md',
-            sourceLabel: 'docs/results/baseline_results.md',
+            title: 'Correct rain / no-rain forecasts (≥ 1 mm, higher is better)',
+            caption: 'Test period: 5 April to 16 December 2026, 33 stations in Vietnam. Baseline: always predicting no rain.',
+            sourceUrl: 'https://github.com/thanhtan2210/rainfall-forecast-calibration/blob/main/docs/results/vn_holdout.json',
+            sourceLabel: 'docs/results/vn_holdout.json',
             data: {
-                unit: '',
+                unit: '%',
+                digits: 1,
+                tickStep: 20,
                 groupHeader: 'Forecast horizon',
                 series: [
-                    { name: 'Raw 5-model average', role: 'baseline' },
-                    { name: 'Calibrated', role: 'main' }
+                    { name: 'Always "no rain"', role: 'baseline' },
+                    { name: 'Rainline', role: 'main' }
                 ],
                 groups: [
-                    { label: '1 day', values: [7.04, 5.54] },
-                    { label: '2 days', values: [7.13, 5.57] },
-                    { label: '3 days', values: [7.10, 5.60] },
-                    { label: '4 days', values: [6.96, 5.73] },
-                    { label: '5 days', values: [6.88, 5.72] }
+                    { label: '1 day', values: [65.6, 81.9] },
+                    { label: '2 days', values: [65.6, 80.9] },
+                    { label: '3 days', values: [65.6, 80.4] }
                 ]
             }
         }
