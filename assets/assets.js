@@ -5,14 +5,11 @@ import edu_icon from './edu-icon.png';
 import edu_icon_dark from './edu-icon-dark.png';
 import project_icon from './project-icon.png';
 import project_icon_dark from './project-icon-dark.png';
-import vscode from './vscode.png';
-import git from './git.png';
 import right_arrow_white from './right-arrow-white.png';
 import mail_icon from './mail_icon.png';
 import mail_icon_dark from './mail_icon_dark.png';
 import profile_img from './profile-img.png';
 import download_icon from './download-icon.png';
-import hand_icon from './hand-icon.png';
 import header_bg_color from './header-bg-color.png';
 import moon_icon from './moon_icon.png';
 import sun_icon from './sun_icon.png';
@@ -24,7 +21,6 @@ import close_black from './close-black.png';
 import close_white from './close-white.png';
 import right_arrow from './right-arrow.png';
 import right_arrow_bold from './right-arrow-bold.png';
-import python from './python.png';
 
 export const assets = {
     user_image,
@@ -34,14 +30,11 @@ export const assets = {
     edu_icon_dark,
     project_icon,
     project_icon_dark,
-    vscode,
-    git,
     right_arrow_white,
     mail_icon,
     mail_icon_dark,
     profile_img,
     download_icon,
-    hand_icon,
     header_bg_color,
     moon_icon,
     sun_icon,
@@ -52,8 +45,7 @@ export const assets = {
     close_black,
     close_white,
     right_arrow,
-    right_arrow_bold,
-    python
+    right_arrow_bold
 };
 
 export const workData = [
@@ -77,8 +69,8 @@ export const workData = [
         challenges: 'Low-volume zones are poorly predicted in relative terms (EWR: WAPE 75–81%). 25.5M FHV trips have no pickup zone and are left out of the mart. A possible double count between yellow and Uber trips was checked on one day only.',
         stats: [
             { value: '376M', label: 'trip records' },
-            { value: '263', label: 'taxi zones' },
             { value: '−40%', label: 'MAE vs same-hour-last-week baseline (39.8–40.9%)' },
+            { value: '263', label: 'taxi zones' },
             { value: '9.6–10.4%', label: 'WAPE (baseline 16.1–17.6%)' }
         ],
         pipeline: [
@@ -109,56 +101,54 @@ export const workData = [
         }
     },
     {
-        title: 'Airline Tweet Sentiment Stream',
-        description: 'Kafka → Spark → MongoDB, checked tweet by tweet against the offline model',
-        bgImage: '/work/sentiment.png',
-        link: 'https://github.com/thanhtan2210/realtime-sentiment-streaming',
-        slug: 'realtime-sentiment-streaming',
-        longDescription: 'A customer-care team wants to see, hour by hour, when the tweets aimed at an airline turn negative, while there is still time to react. Tweets go through Kafka into a Spark Structured Streaming job that labels each one negative, neutral or positive with a TF-IDF + logistic regression model and counts the labels per airline and hour; MongoDB stores both and a Streamlit dashboard reads them. The data is 14,640 labelled tweets about six US airlines from February 2015: the model is trained on the earlier days, and the stream replays the last two, which the model never saw.',
-        technologies: ['Python', 'Apache Kafka', 'Spark Structured Streaming', 'MongoDB', 'scikit-learn', 'Streamlit', 'Docker Compose', 'GitHub Actions'],
+        title: 'Rainline: Rain Forecast Calibration',
+        description: 'Turns five global weather models into rain probabilities for each station in Singapore',
+        bgImage: '/work/rainline.png',
+        link: 'https://github.com/thanhtan2210/rainfall-forecast-calibration',
+        demoLink: 'https://quantumenia.taila0fc26.ts.net:10000/en/singapore',
+        slug: 'rainfall-forecast-calibration',
+        longDescription: 'Global weather models forecast rain for large grid cells, and at a single station they predict rain far too often. Rainline collects five of these forecasts and the 5-minute readings of about 90 rain gauges in Singapore, corrects the forecasts with a logistic regression, and publishes the chance of at least 1 mm of rain at each station. Each forecast is scored once the measurement arrives. I was the sole developer; it was built for the Big Data course (CO3137) at HCMUT.',
+        technologies: ['Kafka', 'Spark Structured Streaming', 'Delta Lake', 'DuckDB', 'scikit-learn', 'PostgreSQL', 'Next.js', 'Docker'],
         features: [
-            'Event time in Spark: a 30-minute watermark, deduplication on tweet_id within the watermark and 1-hour windows per airline',
-            'Idempotent sinks: predictions are keyed by tweet_id and windows by airline and hour, so a re-run micro-batch overwrites instead of adding',
-            'Replay of the 4,196 test tweets: 4,196 predictions, 198 airline-hour windows, 0 rows dropped by the watermark',
-            'Model scored once on the last two days; hyper-parameters chosen by time-ordered cross-validation on the training tweets only',
-            'Benchmark workflow on GitHub Actions; a pandas_udf scored 10.64 times faster than a row-by-row udf'
+            'One code path: historical data is replayed through the same Kafka topics as live data',
+            'Idempotent merges into Delta tables, so late or repeated data does not change the result',
+            'Checked against a separate batch pipeline written in DuckDB: all 13 comparisons with the streaming output pass',
+            'Runs every 15 minutes on one small server and serves a bilingual website'
         ],
-        impact: 'On the 4,196 test tweets the model reaches macro-F1 0.7107 [0.6945, 0.7276] against 0.2555 for always answering "negative", and the stream gives the same label as the offline model for all 4,196 tweets. In a burst of 20,980 tweets on a 2-vCPU GitHub Actions runner the stack handled 1,264.6 tweets per second, with a median of 6.076 s from send to write.',
-        challenges: 'The data covers 8 days in 2015 and nothing is connected to Twitter: the stream replays old tweets. Neutral is the weakest class (F1 0.599). For this much data Spark is more machinery than the job needs; it is used to show event time, a watermark and checkpoints. The benchmark is a burst on one runner, not latency at a steady rate.',
+        impact: 'For forecasts 1 to 5 days ahead, from October 2025 to November 2026, the calibrated model reaches a Brier skill score of 0.180 and a ROC-AUC of 0.759 on 139,280 samples. The five raw models score between −1.32 and −0.74 (0 means no better than the long-term rain frequency), with a ROC-AUC of 0.59 to 0.63. The mean absolute error falls from 7.02 mm for the raw five-model average to 5.63 mm.',
+        challenges: 'The full model barely beats a one-feature version (0.180 against 0.179). Skill almost disappears in April and May (0.029) and is lower for heavy rain. The test covers about one year, and confidence intervals have not been computed for these scores.',
         stats: [
-            { value: '0.711', label: 'macro-F1 on unseen days (always "negative": 0.256)' },
-            { value: '100%', label: 'stream labels match the offline model (4,196 of 4,196)' },
-            { value: '1,264.6', label: 'tweets per second in a burst on a 2-vCPU runner' },
-            { value: '10.6×', label: 'faster scoring with pandas_udf than a row-by-row udf' }
+            { value: '0.180', label: 'Brier skill score (raw models: below 0)' },
+            { value: '0.759', label: 'ROC-AUC (raw models 0.59–0.63)' },
+            { value: '139,280', label: 'test samples from 91 stations' },
+            { value: '15 min', label: 'live update cycle' }
         ],
         pipeline: [
-            { title: 'Replay producer', note: 'test-set tweets' },
-            { title: 'Kafka', note: '3 partitions, key = tweet_id' },
-            { title: 'Spark Structured Streaming', note: 'pandas_udf model, watermark, 1-hour windows' },
-            { title: 'MongoDB', note: 'idempotent upserts by _id' },
-            { title: 'Streamlit', note: 'live or replay dashboard' }
+            { title: 'NEA + Open-Meteo', note: 'station rain, 5 weather models' },
+            { title: 'Kafka', note: 'live and replayed history' },
+            { title: 'Spark + Delta Lake', note: 'bronze, silver, gold tables' },
+            { title: 'Calibrate and score', note: 'logistic regression' },
+            { title: 'PostgreSQL + Next.js', note: 'public website' }
         ],
         chart: {
-            type: 'intervals',
-            title: 'Macro-F1 on the 4,196 test tweets, 95% bootstrap intervals',
-            caption: 'Dot: value. Bar: 95% paired-bootstrap interval (1,000 resamples). The test tweets are the last two days, scored once.',
-            sourceUrl: 'https://github.com/thanhtan2210/realtime-sentiment-streaming/blob/main/models/metrics.json',
-            sourceLabel: 'models/metrics.json',
+            type: 'pairedBars',
+            title: 'Rain amount error (MAE, mm per day, lower is better)',
+            caption: 'Test period: October 2025 to November 2026, by forecast horizon. Baseline: the uncorrected average of the five weather models.',
+            sourceUrl: 'https://github.com/thanhtan2210/rainfall-forecast-calibration/blob/main/docs/results/baseline_results.md',
+            sourceLabel: 'docs/results/baseline_results.md',
             data: {
                 unit: '',
-                digits: 3,
-                labelWidth: 132,
-                metricHeader: 'Metric',
-                rowHeader: 'Classifier',
-                axis: { min: 0, max: 0.8, ticks: [0, 0.2, 0.4, 0.6, 0.8], labeled: [0, 0.2, 0.4, 0.6, 0.8], digits: 1 },
-                metrics: [
-                    {
-                        label: 'Macro-F1',
-                        rows: [
-                            { name: 'TF-IDF + LR', role: 'main', value: 0.7107, low: 0.6945, high: 0.7276 },
-                            { name: 'Always "negative"', role: 'baseline', value: 0.2555, low: 0.2519, high: 0.2591 }
-                        ]
-                    }
+                groupHeader: 'Forecast horizon',
+                series: [
+                    { name: 'Raw 5-model average', role: 'baseline' },
+                    { name: 'Calibrated', role: 'main' }
+                ],
+                groups: [
+                    { label: '1 day', values: [7.04, 5.54] },
+                    { label: '2 days', values: [7.13, 5.57] },
+                    { label: '3 days', values: [7.10, 5.60] },
+                    { label: '4 days', values: [6.96, 5.73] },
+                    { label: '5 days', values: [6.88, 5.72] }
                 ]
             }
         }
@@ -244,8 +234,8 @@ export const workData = [
         impact: 'On July 2019, a month no modelling decision had looked at: HitRate@10 27.7% against 22.4% for popularity, NDCG@10 0.0831 against 0.0711 (paired difference +0.0121, 95% CI [+0.0044, +0.0193], 1,475 users). The API answers in about 5 ms (median, measured from the client).',
         challenges: 'Accuracy costs variety: the champion recommends 439 distinct movies across 1,475 users. Plain PureSVD did not beat popularity at first; the training window did most of the work. Evaluating each month\'s champion over several months is still planned.',
         stats: [
-            { value: '1,475', label: 'users in the untouched July 2019 test' },
             { value: '27.7%', label: 'HitRate@10 (popularity 22.4%)' },
+            { value: '1,475', label: 'users in the untouched July 2019 test' },
             { value: '+0.0121', label: 'NDCG@10 vs popularity (95% CI +0.0044 to +0.0193)' },
             { value: '~5 ms', label: 'median API latency' }
         ],
@@ -278,6 +268,61 @@ export const workData = [
                         rows: [
                             { name: 'Champion', role: 'main', value: 26.5, low: 25.0, high: 27.9 },
                             { name: 'Popularity', role: 'baseline', value: 17.2, low: 16.8, high: 17.6 }
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    {
+        title: 'Airline Tweet Sentiment Stream',
+        description: 'Kafka → Spark → MongoDB, checked tweet by tweet against the offline model',
+        bgImage: '/work/sentiment.png',
+        link: 'https://github.com/thanhtan2210/realtime-sentiment-streaming',
+        slug: 'realtime-sentiment-streaming',
+        longDescription: 'A customer-care team wants to see, hour by hour, when the tweets aimed at an airline turn negative, while there is still time to react. Tweets go through Kafka into a Spark Structured Streaming job that labels each one negative, neutral or positive with a TF-IDF + logistic regression model and counts the labels per airline and hour; MongoDB stores both and a Streamlit dashboard reads them. The data is 14,640 labelled tweets about six US airlines from February 2015: the model is trained on the earlier days, and the stream replays the last two, which the model never saw.',
+        technologies: ['Python', 'Apache Kafka', 'Spark Structured Streaming', 'MongoDB', 'scikit-learn', 'Streamlit', 'Docker Compose', 'GitHub Actions'],
+        features: [
+            'Event time in Spark: a 30-minute watermark, deduplication on tweet_id within the watermark and 1-hour windows per airline',
+            'Idempotent sinks: predictions are keyed by tweet_id and windows by airline and hour, so a re-run micro-batch overwrites instead of adding',
+            'Replay of the 4,196 test tweets: 4,196 predictions, 198 airline-hour windows, 0 rows dropped by the watermark',
+            'Model scored once on the last two days; hyper-parameters chosen by time-ordered cross-validation on the training tweets only',
+            'Benchmark workflow on GitHub Actions; a pandas_udf scored 10.64 times faster than a row-by-row udf'
+        ],
+        impact: 'On the 4,196 test tweets the model reaches macro-F1 0.7107 [0.6945, 0.7276] against 0.2555 for always answering "negative", and the stream gives the same label as the offline model for all 4,196 tweets. In a burst of 20,980 tweets on a 2-vCPU GitHub Actions runner the stack handled 1,264.6 tweets per second, with a median of 6.076 s from send to write.',
+        challenges: 'The data covers 8 days in 2015 and nothing is connected to Twitter: the stream replays old tweets. Neutral is the weakest class (F1 0.599). For this much data Spark is more machinery than the job needs; it is used to show event time, a watermark and checkpoints. The benchmark is a burst on one runner, not latency at a steady rate.',
+        stats: [
+            { value: '0.711', label: 'macro-F1 on unseen days (always "negative": 0.256)' },
+            { value: '100%', label: 'stream labels match the offline model (4,196 of 4,196)' },
+            { value: '1,264.6', label: 'tweets per second in a burst on a 2-vCPU runner' },
+            { value: '10.6×', label: 'faster scoring with pandas_udf than a row-by-row udf' }
+        ],
+        pipeline: [
+            { title: 'Replay producer', note: 'test-set tweets' },
+            { title: 'Kafka', note: '3 partitions, key = tweet_id' },
+            { title: 'Spark Structured Streaming', note: 'pandas_udf model, watermark, 1-hour windows' },
+            { title: 'MongoDB', note: 'idempotent upserts by _id' },
+            { title: 'Streamlit', note: 'live or replay dashboard' }
+        ],
+        chart: {
+            type: 'intervals',
+            title: 'Macro-F1 on the 4,196 test tweets, 95% bootstrap intervals',
+            caption: 'Dot: value. Bar: 95% paired-bootstrap interval (1,000 resamples). The test tweets are the last two days, scored once.',
+            sourceUrl: 'https://github.com/thanhtan2210/realtime-sentiment-streaming/blob/main/models/metrics.json',
+            sourceLabel: 'models/metrics.json',
+            data: {
+                unit: '',
+                digits: 3,
+                labelWidth: 132,
+                metricHeader: 'Metric',
+                rowHeader: 'Classifier',
+                axis: { min: 0, max: 0.8, ticks: [0, 0.2, 0.4, 0.6, 0.8], labeled: [0, 0.2, 0.4, 0.6, 0.8], digits: 1 },
+                metrics: [
+                    {
+                        label: 'Macro-F1',
+                        rows: [
+                            { name: 'TF-IDF + LR', role: 'main', value: 0.7107, low: 0.6945, high: 0.7276 },
+                            { name: 'Always "negative"', role: 'baseline', value: 0.2555, low: 0.2519, high: 0.2591 }
                         ]
                     }
                 ]
@@ -336,11 +381,7 @@ export const workData = [
 ]
 
 export const infoList = [
-    { icon: assets.code_icon, iconDark: assets.code_icon_dark, title: 'Languages & Tools', description: 'Python, SQL, DuckDB, XGBoost, MLflow, Docker' },
+    { icon: assets.code_icon, iconDark: assets.code_icon_dark, title: 'Languages & Tools', description: 'Python, SQL, Spark, Kafka, scikit-learn, Docker' },
     { icon: assets.edu_icon, iconDark: assets.edu_icon_dark, title: 'Education', description: 'B.Sc. Computer Science, HCMUT (2022–2027)' },
     { icon: assets.project_icon, iconDark: assets.project_icon_dark, title: 'Experience', description: 'Backend Developer Intern, MyTegami.win (2025)' }
-];
-
-export const toolsData = [
-    assets.vscode, assets.git, assets.python
 ];

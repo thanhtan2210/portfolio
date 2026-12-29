@@ -10,7 +10,7 @@ const ovo = Ovo({
 });
 
 export const metadata = {
-  title: "Portfolio Phan Thanh Tấn",
+  title: "Phan Thanh Tan | Data Engineering & Machine Learning",
   description: "Portfolio of Phan Thanh Tan: data engineering and machine learning projects.",
 };
 

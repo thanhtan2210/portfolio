@@ -1,60 +1,26 @@
 import Image from 'next/image'
 import { assets } from '@/assets/assets'
 import React from 'react'
-import { motion } from 'motion/react'
+
+const outline = 'px-7 py-2.5 border rounded-full border-gray-500 flex items-center gap-2 bg-white text-black hover:bg-gray-100 transition'
 
 const Header = () => {
     return (
-        <div className='w-11/12 max-w-3xl text-center mx-auto h-screen flex flex-col items-center justify-center gap-4'>
-            <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                transition={{ duration: 0.8, type: 'string', stiffness: 100 }}
-            >
-                <Image src={assets.profile_img} alt='Phan Thanh Tan' className='rounded-full w-32' />
-            </motion.div>
-
-            <motion.h3
-                initial={{ y: -20, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className='flex items-end gap-2 text-xl md:text-2xl mb-3 font-Ovo'>
-                Hi! I'm Phan Thanh Tan <Image src={assets.hand_icon} alt='' className='w-6' />
-            </motion.h3>
-
-            <motion.h1
-                initial={{ y: -30, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.5 }}
-                className='text-3xl sm:text-6xl lg:text-[66px] font-Ovo'>
-                Data Engineering & Machine Learning
-            </motion.h1>
-
-            <motion.p
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.7 }}
-                className='max-w-2xl mx-auto font-Ovo'>
-                Final-year Computer Science student at HCMUT (Data Engineering & Big Data). I build data pipelines and ML models end to end, and I report every result against a simple baseline with confidence intervals.
-            </motion.p>
-
-            <div className='flex flex-col sm:flex-row items-center gap-4 mt-4'>
-                <motion.a
-                    initial={{ y: 30, opacity: 0 }}
-                    whileInView={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.6, delay: 1.2 }}
-                    href="#contact" className='px-10 py-3 border border-white rounded-full bg-black text-white flex items-center gap-2 dark:bg-transparent'>
-                    contact me <Image src={assets.right_arrow_white} alt='' className='w-4' />
-                </motion.a>
-                <motion.a
-                    initial={{ y: 30, opacity: 0 }}
-                    whileInView={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.6, delay: 1 }}
-                    href="/Phan_Thanh_Tan_CV.pdf" download className='px-10 py-3 border rounded-full border-gray-500 flex items-center gap-2 bg-white dark:text-black'>
-                    my resume <Image src={assets.download_icon} alt='' className='w-4' />
-                </motion.a>
+        <header id='top' className='w-11/12 max-w-3xl text-center mx-auto pt-32 pb-12 flex flex-col items-center gap-4'>
+            <Image src={assets.profile_img} alt='Phan Thanh Tan' priority className='rounded-full w-28' />
+            <p className='text-xl'>Phan Thanh Tan</p>
+            <h1 className='text-4xl sm:text-5xl lg:text-6xl font-medium leading-tight'>Data Engineering & Machine Learning</h1>
+            <p className='max-w-2xl mx-auto text-gray-700 dark:text-white/80'>
+                Final-year Computer Science student at HCMUT, Ho Chi Minh City. I build data pipelines and ML models end to end and measure each one against a simple baseline.
+            </p>
+            <p className='font-medium'>Looking for a Data Engineer, Data Analyst or Machine Learning internship.</p>
+            <div className='flex flex-wrap items-center justify-center gap-3 mt-3'>
+                <a href='#work' className='px-7 py-2.5 border border-black rounded-full bg-black text-white hover:bg-black/80 transition dark:border-white'>View projects</a>
+                <a href='/Phan_Thanh_Tan_CV.pdf' target='_blank' rel='noopener noreferrer' className={outline}>CV (PDF) <Image src={assets.download_icon} alt='' className='w-4' /></a>
+                <a href='https://github.com/thanhtan2210' target='_blank' rel='noopener noreferrer' className={outline}>GitHub</a>
+                <a href='https://www.linkedin.com/in/t%E1%BA%A5n-thanh-8906a6261/' target='_blank' rel='noopener noreferrer' className={outline}>LinkedIn</a>
             </div>
-        </div>
+        </header>
     )
 }
 

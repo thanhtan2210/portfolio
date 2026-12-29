@@ -1,20 +1,20 @@
 import React from 'react'
-import { motion } from 'motion/react'
 import { TechChips } from './ProjectBlock'
 
 // Same groups as the Skills section of the CV; every item is used in one of the projects above.
 const skills = [
     { group: 'Languages', items: ['Python', 'SQL', 'TypeScript'] },
-    { group: 'Data', items: ['DuckDB', 'pandas', 'Star-schema modelling', 'Apache Kafka', 'Spark Structured Streaming', 'MongoDB', 'Parquet', 'SQLite', 'Cloudflare R2'] },
+    { group: 'Data', items: ['DuckDB', 'pandas', 'Star-schema modelling', 'Apache Kafka', 'Spark Structured Streaming', 'Delta Lake', 'PostgreSQL', 'MongoDB', 'Cloudflare R2'] },
     { group: 'Machine learning', items: ['scikit-learn', 'XGBoost', 'LightGBM', 'Optuna', 'MLflow', 'Bootstrap confidence intervals', 'Conformalized quantile regression'] },
     { group: 'Delivery', items: ['FastAPI', 'Next.js', 'Docker', 'Streamlit', 'GitHub Actions', 'Git'] },
 ]
 
 const projectLinks = [
     { name: 'NYC taxi demand', slug: 'nyc-taxi-demand-forecasting' },
-    { name: 'airline sentiment stream', slug: 'realtime-sentiment-streaming' },
+    { name: 'Rainline', slug: 'rainfall-forecast-calibration' },
     { name: 'churn leakage audit', slug: 'automl-churn-prediction' },
     { name: 'movie recommender MLOps', slug: 'movie-recommender-mlops' },
+    { name: 'airline sentiment stream', slug: 'realtime-sentiment-streaming' },
     { name: 'flight prices', slug: 'flight-price-prediction' },
 ]
 
@@ -53,24 +53,18 @@ const timeline = [
     },
 ]
 
-const fadeIn = {
-    initial: { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true },
-}
-
 const SkillsTimeline = () => {
     return (
-        <div id='skills' className='w-full px-[12%] py-10 scroll-mt-20'>
-            <motion.h4 {...fadeIn} transition={{ duration: 0.5, delay: 0.3 }} className='text-center mb-2 text-lg font-Ovo'>
+        <div id='skills' className='w-full px-[6%] lg:px-[12%] py-10 scroll-mt-20'>
+            <h4 className='text-center mb-2 text-lg font-Ovo'>
                 Skills & experience
-            </motion.h4>
-            <motion.h2 {...fadeIn} transition={{ duration: 0.5, delay: 0.5 }} className='text-center text-5xl font-Ovo'>
+            </h4>
+            <h2 className='text-center text-4xl sm:text-5xl'>
                 What I work with
-            </motion.h2>
+            </h2>
 
             <div className='grid lg:grid-cols-2 gap-12 lg:gap-16 mt-16 mb-10'>
-                <motion.section {...fadeIn} transition={{ duration: 0.6 }}>
+                <section>
                     <h3 className='text-2xl font-semibold mb-6'>Skills</h3>
                     <dl className='space-y-6'>
                         {skills.map(({ group, items }) => (
@@ -80,9 +74,9 @@ const SkillsTimeline = () => {
                             </div>
                         ))}
                     </dl>
-                </motion.section>
+                </section>
 
-                <motion.section {...fadeIn} transition={{ duration: 0.6, delay: 0.2 }}>
+                <section>
                     <h3 className='text-2xl font-semibold mb-6'>Timeline</h3>
                     <ol className='border-l border-gray-400 ml-1.5 dark:border-white/50'>
                         {timeline.map(({ date, title, body }) => (
@@ -94,7 +88,7 @@ const SkillsTimeline = () => {
                             </li>
                         ))}
                     </ol>
-                </motion.section>
+                </section>
             </div>
         </div>
     )

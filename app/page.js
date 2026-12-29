@@ -34,9 +34,9 @@ export default function Home() {
     <>
       <Navbar isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
       <Header isDarkMode={isDarkMode} />
-      <About isDarkMode={isDarkMode} />
       <Work isDarkMode={isDarkMode} />
       <SkillsTimeline />
+      <About isDarkMode={isDarkMode} />
       <Contact isDarkMode={isDarkMode} />
       <Footer isDarkMode={isDarkMode} />
     </>
