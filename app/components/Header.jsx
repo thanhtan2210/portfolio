@@ -17,7 +17,7 @@ const Header = () => {
             <p style={{ '--d': '330ms' }} className='hero-in max-w-2xl mx-auto text-gray-700 dark:text-white/80'>
                 Final-year Computer Science student at HCMUT, Ho Chi Minh City. I build data pipelines and ML models end to end and measure each one against a simple baseline.
             </p>
-            <p style={{ '--d': '440ms' }} className='hero-in font-medium'>Looking for a <Typewriter words={['Data Engineer', 'Data Analyst', 'Machine Learning']} /> internship.</p>
+            <p style={{ '--d': '440ms' }} className='hero-in font-medium'>Looking for a <Typewriter words={['Data Engineer', 'Data Analyst', 'Data Scientist', 'Machine Learning']} /> internship.</p>
             <div style={{ '--d': '550ms' }} className='hero-in flex flex-wrap items-center justify-center gap-3 mt-3'>
                 <a href='#work' className='px-7 py-2.5 border border-black rounded-full bg-black text-white hover:bg-black/80 transition dark:border-white'>View projects</a>
                 <a href='/Phan_Thanh_Tan_CV.pdf' target='_blank' rel='noopener noreferrer' className={outline}>CV (PDF) <Image src={assets.download_icon} alt='' className='w-4' /></a>
