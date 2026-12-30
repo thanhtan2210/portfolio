@@ -4,10 +4,14 @@ import React, { useEffect, useRef, useState } from 'react'
 const FILL = {
     main: 'fill-[#2a78d6] dark:fill-[#3987e5]',
     baseline: 'fill-[#b4b2a9] dark:fill-[#5f5e5a]',
+    alt: 'fill-[#1baa8c] dark:fill-[#2cc4a3]',
+    alt2: 'fill-[#e0a526] dark:fill-[#f0b93f]',
 }
 const SWATCH = {
     main: 'bg-[#2a78d6] dark:bg-[#3987e5]',
     baseline: 'bg-[#b4b2a9] dark:bg-[#5f5e5a]',
+    alt: 'bg-[#1baa8c] dark:bg-[#2cc4a3]',
+    alt2: 'bg-[#e0a526] dark:bg-[#f0b93f]',
 }
 const TEXT = 'fill-gray-800 dark:fill-white'
 const MUTED = 'fill-gray-600 dark:fill-white/70'
@@ -73,12 +77,16 @@ const PairedBars = ({ data, width, title }) => {
     const { handlers, node } = useTooltip(width)
     const H = 260, left = 36, right = 8, top = 24, bottom = 30
     const plotW = width - left - right, plotH = H - top - bottom
-    const max = Math.ceil(Math.max(...data.groups.flatMap((g) => g.values)) / 5) * 5
-    const ticks = Array.from({ length: max / 5 + 1 }, (_, i) => i * 5)
+    const unit = data.unit ?? '', digits = data.digits ?? 2, step = data.tickStep ?? 5
+    const max = Math.ceil(Math.max(...data.groups.flatMap((g) => g.values)) / step) * step
+    const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step)
     const y = (v) => top + plotH - (v / max) * plotH
     const groupW = plotW / data.groups.length
-    const bw = Math.min(24, groupW * 0.28), gap = 10
-    const label = `${title}. ` + data.groups.map((g) => `${g.label}: ` + data.series.map((s, i) => `${s.name} ${fmt(g.values[i], 2)}`).join(', ')).join('; ')
+    // Any number of series per group; bars narrow as series are added.
+    const ns = data.series.length
+    const gap = ns > 2 ? 6 : 10
+    const bw = Math.min(24, (groupW * 0.62 - (ns - 1) * gap) / ns)
+    const label = `${title}. ` + data.groups.map((g) => `${g.label}: ` + data.series.map((s, i) => `${s.name} ${fmt(g.values[i], digits)}${unit}`).join(', ')).join('; ')
     return (
         <>
             <Legend items={data.series} />
@@ -87,20 +95,20 @@ const PairedBars = ({ data, width, title }) => {
                     {ticks.map((t) => (
                         <g key={t}>
                             <line x1={left} x2={width - right} y1={y(t)} y2={y(t)} className={GRID} strokeWidth='1' />
-                            <text x={left - 6} y={y(t)} dy='0.32em' textAnchor='end' fontSize='11' className={MUTED}>{t}</text>
+                            <text x={left - 6} y={y(t)} dy='0.32em' textAnchor='end' fontSize='11' className={MUTED}>{t}{unit}</text>
                         </g>
                     ))}
                     {data.groups.map((g, gi) => {
-                        const x0 = left + gi * groupW + (groupW - (2 * bw + gap)) / 2
+                        const x0 = left + gi * groupW + (groupW - (ns * bw + (ns - 1) * gap)) / 2
                         return (
                             <g key={g.label}>
                                 {g.values.map((v, si) => {
                                     const x = x0 + si * (bw + gap)
                                     const s = data.series[si]
                                     return (
-                                        <g key={s.name} {...handlers(x + bw / 2, y(v), `${s.name}, ${g.label}: ${fmt(v, 2)}`)}>
+                                        <g key={s.name} {...handlers(x + bw / 2, y(v), `${s.name}, ${g.label}: ${fmt(v, digits)}${unit}`)}>
                                             <path d={barPath(x, y(v), bw, y(0))} className={FILL[s.role]} />
-                                            <text x={x + bw / 2} y={y(v) - 6} textAnchor='middle' fontSize='11' strokeWidth='4' className={`${TEXT} ${HALO}`}>{fmt(v, 2)}</text>
+                                            <text x={x + bw / 2} y={y(v) - 6} textAnchor='middle' fontSize='11' strokeWidth='4' className={`${TEXT} ${HALO}`}>{fmt(v, digits)}{unit}</text>
                                         </g>
                                     )
                                 })}
@@ -111,11 +119,11 @@ const PairedBars = ({ data, width, title }) => {
                 </svg>
                 {node}
             </div>
-            <table className='sr-only'>
+            <div className='sr-only'><table>
                 <caption>{title}</caption>
                 <thead><tr><th scope='col'>{data.groupHeader ?? 'Month'}</th>{data.series.map((s) => <th key={s.name} scope='col'>{s.name}</th>)}</tr></thead>
-                <tbody>{data.groups.map((g) => <tr key={g.label}><th scope='row'>{g.label}</th>{g.values.map((v, i) => <td key={i}>{fmt(v, 2)}</td>)}</tr>)}</tbody>
-            </table>
+                <tbody>{data.groups.map((g) => <tr key={g.label}><th scope='row'>{g.label}</th>{g.values.map((v, i) => <td key={i}>{fmt(v, digits)}{unit}</td>)}</tr>)}</tbody>
+            </table></div>
         </>
     )
 }
@@ -180,13 +188,13 @@ const Intervals = ({ data, width, title }) => {
                 </svg>
                 {node}
             </div>
-            <table className='sr-only'>
+            <div className='sr-only'><table>
                 <caption>{title}</caption>
                 <thead><tr><th scope='col'>{data.metricHeader ?? 'Metric'}</th><th scope='col'>{data.rowHeader ?? 'Recommender'}</th><th scope='col'>Value{unit && ` (${unit})`}</th><th scope='col'>95% interval{unit && ` (${unit})`}</th></tr></thead>
                 <tbody>{data.metrics.flatMap((m) => m.rows.map((r) => (
                     <tr key={m.label + r.name}><th scope='row'>{m.label}</th><td>{r.name}</td><td>{fmt(r.value, digits)}</td><td>{fmt(r.low, digits)} to {fmt(r.high, digits)}</td></tr>
                 )))}</tbody>
-            </table>
+            </table></div>
         </>
     )
 }
@@ -231,11 +239,11 @@ const Coverage = ({ data, width, title }) => {
                 </svg>
                 {node}
             </div>
-            <table className='sr-only'>
+            <div className='sr-only'><table>
                 <caption>{title}</caption>
                 <thead><tr><th scope='col'>Test price range (INR)</th><th scope='col'>Test fares</th><th scope='col'>Inside the 80% range (%)</th></tr></thead>
                 <tbody>{data.bars.map((b) => <tr key={b.from}><th scope='row'>{b.from} to {b.to}</th><td>{b.n}</td><td>{fmt(b.value, 1)}</td></tr>)}</tbody>
-            </table>
+            </table></div>
         </>
     )
 }

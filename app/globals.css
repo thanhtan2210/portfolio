@@ -5,3 +5,202 @@
 * {
   font-family: Outfit;
 }
+
+/* Moving RGB border, like a gaming keyboard: used on lit flow steps, the flow panel and timeline cards. */
+@layer utilities {
+  /* Light theme: calm blue, teal and violet. Dark theme: full RGB. */
+  .rgb-ring {
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed, #2563eb);
+    background-size: 300% 100%;
+    animation: rgb-shift 4s linear infinite;
+  }
+  .dark .rgb-ring {
+    background-image: linear-gradient(90deg, #ff0055, #ff8a00, #ffe600, #00e676, #00b8ff, #8a2bff, #ff0055);
+    animation-duration: 3s;
+  }
+}
+
+.rgb-glow {
+  position: relative;
+  z-index: 1;
+}
+
+.rgb-glow::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  background-size: 300% 100%;
+  filter: blur(10px);
+  opacity: 0.3;
+  animation: rgb-shift 4s linear infinite;
+}
+
+.dark .rgb-glow::after {
+  opacity: 0.7;
+  animation-duration: 3s;
+}
+
+@keyframes rgb-shift {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+/* Idle flow: dashes drift along each arrow so the direction is visible. */
+.flow-dash {
+  stroke-dasharray: 6 6;
+  animation: flow-dash 1.2s linear infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+/* Bars that grow when they scroll into view. */
+.grow-bar {
+  transform-origin: left center;
+  animation: grow-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes grow-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rgb-ring,
+  .rgb-glow::after,
+  .flow-dash,
+  .grow-bar {
+    animation: none;
+  }
+}
+
+.flow-stop {
+  stop-color: var(--light);
+}
+
+.dark .flow-stop {
+  stop-color: var(--dark);
+}
+
+/* ---------- Motion ---------- */
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 600ms ease-out, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero: items come in one after another, once */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-in {
+  animation: rise-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Typewriter caret */
+.typewriter::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Card tilt */
+.tilt {
+  transition: transform 300ms ease-out;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Cards entering after a filter change */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.card-in {
+  animation: card-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Timeline line that fills while scrolling */
+.timeline-fill {
+  transform-origin: top;
+  transform: scaleY(var(--fill, 0));
+  background: linear-gradient(180deg, #2563eb, #0d9488, #7c3aed);
+}
+.dark .timeline-fill {
+  background: linear-gradient(180deg, #ff0055, #ffe600, #00e676, #00b8ff, #8a2bff);
+}
+
+/* Cursor follower */
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 200ms, width 200ms, height 200ms, background-color 200ms, border-color 200ms;
+}
+.cursor-ring[data-visible='true'],
+.cursor-dot[data-visible='true'] { opacity: 1; }
+.cursor-ring {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid rgba(79, 70, 229, 0.55);
+}
+.cursor-ring[data-hot='true'] {
+  width: 52px;
+  height: 52px;
+  background-color: rgba(79, 70, 229, 0.08);
+}
+.cursor-ring[data-down='true'] { width: 24px; height: 24px; }
+.cursor-dot {
+  width: 5px;
+  height: 5px;
+  background: #4f46e5;
+}
+.dark .cursor-ring { border-color: rgba(0, 184, 255, 0.7); }
+.dark .cursor-ring[data-hot='true'] { background-color: rgba(0, 184, 255, 0.1); }
+.dark .cursor-dot { background: #00b8ff; }
+
+/* Page-to-page transitions (cross-fade, plus a shared title that moves between pages) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero-in, .card-in, .typewriter::after { animation: none; }
+  .tilt { transition: none; transform: none !important; }
+  .timeline-fill { transform: none; }
+  .cursor-ring, .cursor-dot { display: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* Keep the dimmed state of timeline entries after they have been revealed */
+.reveal.is-in.opacity-35 { opacity: 0.35; }
